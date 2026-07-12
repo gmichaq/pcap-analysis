@@ -46,7 +46,7 @@ FlowAnalyzer<Writer>::FlowAnalyzer(uint64_t timeout_ns,
                                    size_t thread_id)
 : timeout(timeout_ns)
 , key_builder(std::move(builder))
-, writer(file_writer),
+, writer(file_writer)
 , tid(thread_id)
 , rcv_pkts(0)
 {}

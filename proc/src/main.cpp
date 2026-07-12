@@ -66,9 +66,9 @@ bool create_output_structure(const std::filesystem::path& base_dir, const Config
 
 
 void export_window_schema(
-                          const std::vector<WindowMetadata>& m,
-                          const std::filesystem::path& output_dir
-                          ) {
+    const std::vector<WindowMetadata>& m,
+    const std::filesystem::path& output_dir
+) {
     std::ofstream meta(output_dir / "schema.json");
 
     meta << "{\n";
@@ -132,8 +132,8 @@ int main(int argc, char* argv[])
             log("Calculating thread parameters");
 
         std::vector<PcapReaderParams> params = utils.pcap_reader_params(
-                                                                        nr_threads,     cfg.flow.ipv4_prefix, cfg.flow.ipv6_prefix, cfg.flow.use_mpls
-                                                                        );
+            nr_threads, cfg.flow.ipv4_prefix, cfg.flow.ipv6_prefix, cfg.flow.use_mpls
+        );
 
         std::vector<AnalysisPipeline> pipelines;
         std::vector<std::thread> threads;

@@ -30,8 +30,8 @@ void PcapReader::run()
     
         Packet pkt;
         pkt.timestamp = TimestampNs::from_pcap(
-                                               hdr->ts_sec, hdr->ts_subsec, time_unit
-                                               );
+            hdr->ts_sec, hdr->ts_subsec, time_unit
+        );
 
         pkt.length = hdr->orig_len;
 

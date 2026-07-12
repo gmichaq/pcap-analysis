@@ -48,8 +48,7 @@ bool PacketParser::parse_ethernet(Cursor& c,
     if (c.len < 14)
         return false;
 
-    ethertype = ntohs(
-                      *reinterpret_cast<const uint16_t*>(c.ptr + 12));
+    ethertype = ntohs(*reinterpret_cast<const uint16_t*>(c.ptr + 12));
 
     return c.advance(14);
 }
@@ -59,17 +58,17 @@ bool PacketParser::parse_vlan(Cursor& c, uint16_t& ethertype)
 {
     if (c.len < 4) return false;
 
-    ethertype = ntohs(
-                      *reinterpret_cast<const uint16_t*>(c.ptr + 2));
+    ethertype = ntohs(*reinterpret_cast<const uint16_t*>(c.ptr + 2));
 
     return c.advance(4);
 }
 
 
-bool PacketParser::parse_mpls(Cursor& c,
-                              PacketMetadata& meta,
-                              uint16_t& ethertype)
-{
+bool PacketParser::parse_mpls(
+    Cursor& c,
+    PacketMetadata& meta,
+    uint16_t& ethertype
+) {
     bool top_label = true;
     meta.has_mpls = true;
     
@@ -116,8 +115,7 @@ bool PacketParser::parse_mpls(Cursor& c,
 }
 
 
-bool PacketParser::parse_ipv4(Cursor& c,
-                              PacketMetadata& meta)
+bool PacketParser::parse_ipv4(Cursor& c, PacketMetadata& meta)
 {
     if (c.len < 20)
         return false;
@@ -134,14 +132,12 @@ bool PacketParser::parse_ipv4(Cursor& c,
     std::memcpy(meta.src_ip.data(), &src, 4);
     std::memcpy(meta.dst_ip.data(), &dst, 4);
 
-    uint16_t frag = ntohs(
-                          *reinterpret_cast<const uint16_t*>(c.ptr + 6));
+    uint16_t frag = ntohs(*reinterpret_cast<const uint16_t*>(c.ptr + 6));
 
     uint16_t offset = frag & 0x1FFF;
     bool more = frag & 0x2000;
 
-    uint16_t id = ntohs(
-                        *reinterpret_cast<const uint16_t*>(c.ptr + 4));
+    uint16_t id = ntohs(*reinterpret_cast<const uint16_t*>(c.ptr + 4));
 
     meta.l4_proto = c.ptr[9];
 
@@ -173,8 +169,7 @@ bool PacketParser::parse_ipv4(Cursor& c,
 }
 
 
-bool PacketParser::parse_ipv6(Cursor& c,
-                              PacketMetadata& meta)
+bool PacketParser::parse_ipv6(Cursor& c, PacketMetadata& meta)
 {
     if (c.len < 40)
         return false;
@@ -283,8 +278,7 @@ static inline void extract_ports(Cursor& c, PacketMetadata& meta)
     meta.dst_port = ntohs(*reinterpret_cast<const uint16_t*>(c.ptr + 2));
 }
 
-void PacketParser::parse_l4(Cursor& c,
-                            PacketMetadata& meta)
+void PacketParser::parse_l4(Cursor& c, PacketMetadata& meta)
 {
     switch (meta.l4_proto) {
     case 6: // TCP
