@@ -69,19 +69,19 @@ public:
     AnalysisPipeline& operator=(AnalysisPipeline&&) = default;
     
     void run() {
-    reader.run();
+        reader.run();
     }
     
     void merge_flows(const AnalysisPipeline& other) {
-    if (flow_analyzer)
-        flow_analyzer->merge_flows(*other.flow_analyzer);
+        if (flow_analyzer)
+            flow_analyzer->merge_flows(*other.flow_analyzer);
     }
 
     
     void export_flows() const {
-    if (flow_analyzer)
-        flow_analyzer->export_flows();
-     }
+        if (flow_analyzer)
+            flow_analyzer->export_flows();
+    }
     
 private:
     // Event dispatchers
