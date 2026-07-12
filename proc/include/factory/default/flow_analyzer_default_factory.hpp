@@ -23,9 +23,9 @@ public:
         return std::make_unique<DefaultFlowAnalyzer>(
             flow_cfg.timeout_ns,
             FlowKeyBuilder({
-            flow_cfg.use_mpls,
-            static_cast<uint8_t>(flow_cfg.ipv4_prefix),
-            static_cast<uint8_t>(flow_cfg.ipv6_prefix)
+                flow_cfg.use_mpls,
+                static_cast<uint8_t>(flow_cfg.ipv4_prefix),
+                static_cast<uint8_t>(flow_cfg.ipv6_prefix)
             }),
             writer,
             tid                          
