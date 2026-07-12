@@ -16,7 +16,7 @@ cmake --build .
 
 ### 1.2 Running
 
-From the `code` directory:
+From the top-level directory:
 
 ```bash
 ./proc/build/traffic_analyzer <path to PCAP file> <path to config file> <path to output directory>
@@ -59,7 +59,7 @@ output_dir/
 
 Before using the application, it is recommended to create a virtual environment and install the required dependencies.
 
-From the `code` directory:
+From the top-level directory:
 
 ```bash
 python3 -m venv venv
@@ -69,7 +69,7 @@ pip3 install -r gui/requirements.txt
 
 ### 4.2 Running the Application
 
-Once a `schema.json` file and binary output files are available, run the application from the `code` directory:
+Once a `schema.json` file and binary output files are available, run the application from the top-level directory:
 
 ```bash
 python3 gui/main.py
