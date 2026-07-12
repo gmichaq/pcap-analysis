@@ -4,7 +4,7 @@
 
 ### 1.1 Compilation
 
-From the `code` directory:
+From the top-level directory:
 
 ```bash
 cd proc
