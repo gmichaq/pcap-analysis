@@ -21,15 +21,15 @@ struct TimestampNs {
     constexpr explicit TimestampNs(uint64_t v = 0) : value(v) {}
 
     static TimestampNs from_pcap(uint32_t sec, uint32_t subsec, PcapTimeUnit unit) {
-	uint64_t ns = static_cast<uint64_t>(sec) * 1'000'000'000ULL;
+        uint64_t ns = static_cast<uint64_t>(sec) * 1'000'000'000ULL;
 
-	if (unit == PcapTimeUnit::Nanoseconds) {
-	    ns += subsec;
-	} else {
-	    ns += static_cast<uint64_t>(subsec) * 1'000ULL;
-	}
+        if (unit == PcapTimeUnit::Nanoseconds) {
+            ns += subsec;
+        } else {
+            ns += static_cast<uint64_t>(subsec) * 1'000ULL;
+        }
 
-	return TimestampNs{ns};
+        return TimestampNs{ns};
     }
 };
 

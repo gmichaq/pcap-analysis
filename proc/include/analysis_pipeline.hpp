@@ -17,47 +17,47 @@
 class AnalysisPipeline {
 public:
     AnalysisPipeline(
-	const Config& cfg,
-	const PcapReaderParams& reader_params,
-	const std::filesystem::path& output_dir,
-	size_t tid
+        const Config& cfg,
+        const PcapReaderParams& reader_params,
+        const std::filesystem::path& output_dir,
+        size_t tid
     ) : reader(packet_dispatcher, reader_params), flow_analyzer(nullptr),
         flow_writer(nullptr), window_writer(nullptr)
     {
-	// Flow analyzer
-	if (cfg.flow.enabled) {
-	    flow_writer = std::make_unique<DefaultFlowWriter>(
-		output_dir / "flow" / std::format("tid={}.bin", tid)
-	    );
-	    auto flow = FlowAnalyzerDefaultFactory::create(
-		cfg.flow, *flow_writer, tid
-	    );
-	    auto* flow_ptr = flow.get();
-	    packet_dispatcher.add_sink(flow_ptr);
-	    packet_sinks.push_back(std::move(flow));
-	    flow_analyzer = static_cast<DefaultFlowAnalyzer*>(flow_ptr);
-	}
+        // Flow analyzer
+        if (cfg.flow.enabled) {
+            flow_writer = std::make_unique<DefaultFlowWriter>(
+                 output_dir / "flow" / std::format("tid={}.bin", tid)
+            );
+            auto flow = FlowAnalyzerDefaultFactory::create(
+                cfg.flow, *flow_writer, tid
+            );
+            auto* flow_ptr = flow.get();
+            packet_dispatcher.add_sink(flow_ptr);
+            packet_sinks.push_back(std::move(flow));
+            flow_analyzer = static_cast<DefaultFlowAnalyzer*>(flow_ptr);
+        }
 
-	// Base window accumulators
-	if (cfg.windows.enabled) {
-	    window_writer = std::make_unique<DefaultWindowWriter>(
-		output_dir / "window" / std::format("tid={}.bin", tid)
-	    );
-	    
-	    for (const auto& [wid, duration_ns, _] : cfg.windows.window_metadata) {
-		auto [it, inserted] = windows.emplace(duration_ns);
+        // Base window accumulators
+        if (cfg.windows.enabled) {
+            window_writer = std::make_unique<DefaultWindowWriter>(
+                output_dir / "window" / std::format("tid={}.bin", tid)
+            );
+        
+            for (const auto& [wid, duration_ns, _] : cfg.windows.window_metadata) {
+                auto [it, inserted] = windows.emplace(duration_ns);
 
-		if (!inserted)
-		    continue;
+                if (!inserted)
+                    continue;
 
-		auto acc = WindowAccumulatorDefaultFactory::create(
-		    duration_ns, wid, *window_writer, tid
-		);
+                auto acc = WindowAccumulatorDefaultFactory::create(
+                    duration_ns, wid, *window_writer, tid
+                );
 
-		packet_dispatcher.add_sink(acc.get());
-		packet_sinks.push_back(std::move(acc));
-	    }
-	}
+                packet_dispatcher.add_sink(acc.get());
+                packet_sinks.push_back(std::move(acc));
+            }
+        }
     }
 
     // Disable copying
@@ -69,18 +69,18 @@ public:
     AnalysisPipeline& operator=(AnalysisPipeline&&) = default;
     
     void run() {
-	reader.run();
+    reader.run();
     }
     
     void merge_flows(const AnalysisPipeline& other) {
-	if (flow_analyzer)
-	    flow_analyzer->merge_flows(*other.flow_analyzer);
+    if (flow_analyzer)
+        flow_analyzer->merge_flows(*other.flow_analyzer);
     }
 
     
     void export_flows() const {
-	if (flow_analyzer)
-	    flow_analyzer->export_flows();
+    if (flow_analyzer)
+        flow_analyzer->export_flows();
      }
     
 private:

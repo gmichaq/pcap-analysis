@@ -65,7 +65,7 @@ public:
             throw std::runtime_error("mmap failed");
         }
 
-	madvise(data, file_size, MADV_SEQUENTIAL);
+        madvise(data, file_size, MADV_SEQUENTIAL);
     }
 
     ~PcapUtils() {
@@ -79,71 +79,70 @@ public:
         return file_size;
     }
 
-    std::vector<PcapReaderParams> pcap_reader_params(
-	uint32_t nr_threads,
-	uint8_t ipv4_bits,
-	uint8_t ipv6_bits,
-	bool mpls
-    ) {
-	std::vector<uint64_t> boundaries;
-	boundaries.reserve(nr_threads);
-	
-	uint64_t pkt_data_start_offset = sizeof(PcapGlobalHeader);
-	uint64_t pkt_data_size = file_size - pkt_data_start_offset;
-	uint64_t chunk_size = pkt_data_size / nr_threads;
+    std::vector<PcapReaderParams> pcap_reader_params(uint32_t nr_threads,
+                                                     uint8_t ipv4_bits,
+                                                     uint8_t ipv6_bits,
+                                                     bool mpls)
+    {
+        std::vector<uint64_t> boundaries;
+        boundaries.reserve(nr_threads);
+    
+        uint64_t pkt_data_start_offset = sizeof(PcapGlobalHeader);
+        uint64_t pkt_data_size = file_size - pkt_data_start_offset;
+        uint64_t chunk_size = pkt_data_size / nr_threads;
 
-	uint8_t* map_start_ptr = static_cast<uint8_t*>(data);
+        uint8_t* map_start_ptr = static_cast<uint8_t*>(data);
 
-	uint8_t* ptr = map_start_ptr + pkt_data_start_offset;
-	uint8_t* file_end = map_start_ptr + file_size;
+        uint8_t* ptr = map_start_ptr + pkt_data_start_offset;
+        uint8_t* file_end = map_start_ptr + file_size;
 
-	uint64_t curr_chunk_start_offset = pkt_data_start_offset;
+        uint64_t curr_chunk_start_offset = pkt_data_start_offset;
 
-	boundaries.push_back(curr_chunk_start_offset);
+        boundaries.push_back(curr_chunk_start_offset);
 
-	while (ptr + sizeof(PcapRecordHeader) < file_end) {
-	    uint64_t offset = ptr - map_start_ptr;
+        while (ptr + sizeof(PcapRecordHeader) < file_end) {
+            uint64_t offset = ptr - map_start_ptr;
 
-	    auto* hdr = reinterpret_cast<PcapRecordHeader*>(ptr);
-	    uint8_t* next = ptr + sizeof(PcapRecordHeader) + hdr->cap_len;
+            auto* hdr = reinterpret_cast<PcapRecordHeader*>(ptr);
+            uint8_t* next = ptr + sizeof(PcapRecordHeader) + hdr->cap_len;
 
-	    if (next > file_end)
-		break;
+            if (next > file_end)
+                break;
 
-	    if (offset >= curr_chunk_start_offset + chunk_size &&
-		boundaries.size() < nr_threads)
-	    {
-		    boundaries.push_back(offset);
-		    curr_chunk_start_offset = offset;
-	    }
+            if (offset >= curr_chunk_start_offset + chunk_size &&
+                boundaries.size() < nr_threads)
+                {
+                    boundaries.push_back(offset);
+                    curr_chunk_start_offset = offset;
+                }
 
-	    ptr = next;
-	}
+            ptr = next;
+        }
 
-	madvise(data, file_size, MADV_DONTNEED);
+        madvise(data, file_size, MADV_DONTNEED);
 
-	boundaries.push_back(file_size);
+        boundaries.push_back(file_size);
 
-	auto* pcap_hdr = reinterpret_cast<PcapGlobalHeader*>(map_start_ptr);
+        auto* pcap_hdr = reinterpret_cast<PcapGlobalHeader*>(map_start_ptr);
 
-	PcapTimeUnit time_unit = 
-	    (pcap_hdr->magic == 0xa1b2c3d4 || pcap_hdr->magic == 0xd4c3b2a1)
-	    ? PcapTimeUnit::Microseconds
-	    : PcapTimeUnit::Nanoseconds;
+        PcapTimeUnit time_unit = 
+            (pcap_hdr->magic == 0xa1b2c3d4 || pcap_hdr->magic == 0xd4c3b2a1)
+            ? PcapTimeUnit::Microseconds
+            : PcapTimeUnit::Nanoseconds;
 
-	std::vector<PcapReaderParams> params;
-	for (size_t i = 0; i < boundaries.size() - 1; ++i) {
-	    params.push_back({
-		map_start_ptr + boundaries[i],
-		map_start_ptr + boundaries[i + 1],
-		time_unit,
-		ipv4_bits,
-		ipv6_bits,
-		mpls
-	    });
-	}
+        std::vector<PcapReaderParams> params;
+        for (size_t i = 0; i < boundaries.size() - 1; ++i) {
+            params.push_back({
+                map_start_ptr + boundaries[i],
+                map_start_ptr + boundaries[i + 1],
+                time_unit,
+                ipv4_bits,
+                ipv6_bits,
+                mpls
+            });
+        }
 
-	return params;
+        return params;
     }
 
 private:

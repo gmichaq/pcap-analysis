@@ -16,17 +16,17 @@ using DefaultWindowAccumulator = WindowAccumulator<DefaultWindowWriter>;
 class WindowAccumulatorDefaultFactory {
 public:
     static std::unique_ptr<EventSink<Packet>> create(
-	uint64_t duration_ns,
-	uint8_t wid,
-	DefaultWindowWriter& writer,
-	size_t tid
+        uint64_t duration_ns,
+        uint8_t wid,
+        DefaultWindowWriter& writer,
+        size_t tid
     ) {
-	return std::make_unique<DefaultWindowAccumulator>(
-	    duration_ns,
-	    wid,
-	    writer,
-	    tid
-	);
+        return std::make_unique<DefaultWindowAccumulator>(
+            duration_ns,
+            wid,
+            writer,
+            tid
+        );
     }
 };
 

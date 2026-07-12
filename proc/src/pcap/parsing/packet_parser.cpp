@@ -19,23 +19,23 @@ bool PacketParser::parse(const uint8_t* data, size_t len, PacketMetadata& meta)
 
     // VLAN stacking
     while (ethertype == 0x8100 || ethertype == 0x88A8) {
-	if (!parse_vlan(c, ethertype))
-	    return false;
+        if (!parse_vlan(c, ethertype))
+            return false;
     }
 
     // MPLS stacking
     if (ethertype == 0x8847 || ethertype == 0x8848) {
         if (!parse_mpls(c, meta, ethertype))
-	    return false;
+            return false;
     }
 
     if (ethertype == 0x800) {
-	if (!parse_ipv4(c, meta))
-	    return false;
+        if (!parse_ipv4(c, meta))
+            return false;
     }
     else if (ethertype == 0x86DD) {
-	if (!parse_ipv6(c, meta))
-	    return false;
+        if (!parse_ipv6(c, meta))
+            return false;
     }
 
     return true;
@@ -49,7 +49,7 @@ bool PacketParser::parse_ethernet(Cursor& c,
         return false;
 
     ethertype = ntohs(
-        *reinterpret_cast<const uint16_t*>(c.ptr + 12));
+                      *reinterpret_cast<const uint16_t*>(c.ptr + 12));
 
     return c.advance(14);
 }
@@ -60,7 +60,7 @@ bool PacketParser::parse_vlan(Cursor& c, uint16_t& ethertype)
     if (c.len < 4) return false;
 
     ethertype = ntohs(
-        *reinterpret_cast<const uint16_t*>(c.ptr + 2));
+                      *reinterpret_cast<const uint16_t*>(c.ptr + 2));
 
     return c.advance(4);
 }
@@ -81,15 +81,15 @@ bool PacketParser::parse_mpls(Cursor& c,
         uint32_t entry =
             ntohl(*reinterpret_cast<const uint32_t*>(c.ptr));
 
-	if (top_label) {
+        if (top_label) {
             meta.mpls_label = (entry >> 12) & 0xFFFFF;
-	    top_label = false;
-	}
+            top_label = false;
+        }
 
         bool bottom = entry & 0x100;
 
         if (!c.advance(4))
-	    return false;
+            return false;
 
         if (bottom)
             break;
@@ -97,7 +97,7 @@ bool PacketParser::parse_mpls(Cursor& c,
 
     // Infer next protocol from IP version
     if (c.len < 1)
-	return false;
+        return false;
 
     uint8_t version = c.ptr[0] >> 4;
 
@@ -106,10 +106,10 @@ bool PacketParser::parse_mpls(Cursor& c,
     } else if (version == 6) {
         ethertype = 0x86DD;
     } else if (version == 0) {
-	meta.cw_truncated = true;
+        meta.cw_truncated = true;
     } else {
-	std::cout << "Unknown IP version: " << version << std::endl;
-	return false;
+        std::cout << "Unknown IP version: " << version << std::endl;
+        return false;
     }
     
     return true;
@@ -135,18 +135,18 @@ bool PacketParser::parse_ipv4(Cursor& c,
     std::memcpy(meta.dst_ip.data(), &dst, 4);
 
     uint16_t frag = ntohs(
-        *reinterpret_cast<const uint16_t*>(c.ptr + 6));
+                          *reinterpret_cast<const uint16_t*>(c.ptr + 6));
 
     uint16_t offset = frag & 0x1FFF;
     bool more = frag & 0x2000;
 
     uint16_t id = ntohs(
-        *reinterpret_cast<const uint16_t*>(c.ptr + 4));
+                        *reinterpret_cast<const uint16_t*>(c.ptr + 4));
 
     meta.l4_proto = c.ptr[9];
 
     if (!c.advance(ihl))
-	return false;
+        return false;
 
     bool is_fragment = offset || more;
 
@@ -164,8 +164,8 @@ bool PacketParser::parse_ipv4(Cursor& c,
                 meta.src_port = it->second.src_port;
                 meta.dst_port = it->second.dst_port;
             } else { // can't assign ports -> ignore fragment
-		return false;
-	    }
+                return false;
+            }
         }
     }
 
@@ -197,65 +197,65 @@ bool PacketParser::parse_ipv6(Cursor& c,
 
         switch (next) {
 
-        // Hop-by-Hop, Routing, Dest-Opts
+            // Hop-by-Hop, Routing, Dest-Opts
         case 0:   // Hop-by-Hop
         case 43:  // Routing
         case 60:  // Destination Options
-        {
-            if (c.len < 8)
-                return false;
+            {
+                if (c.len < 8)
+                    return false;
 
-            uint8_t new_next = c.ptr[0];
-            uint8_t hdr_len  = c.ptr[1];
+                uint8_t new_next = c.ptr[0];
+                uint8_t hdr_len  = c.ptr[1];
 
-            size_t size = (hdr_len + 1) * 8;
+                size_t size = (hdr_len + 1) * 8;
 
-            if (!c.advance(size))
-                return false;
+                if (!c.advance(size))
+                    return false;
 
-            next = new_next;
-            break;
-        }
+                next = new_next;
+                break;
+            }
 
         // Fragment header
         case 44:
-        {
-            if (c.len < 8)
-                return false;
+            {
+                if (c.len < 8)
+                    return false;
 
-            uint16_t off_flags =
-                ntohs(*reinterpret_cast<const uint16_t*>(c.ptr + 2));
+                uint16_t off_flags =
+                    ntohs(*reinterpret_cast<const uint16_t*>(c.ptr + 2));
 
-            uint16_t offset = off_flags >> 3;
+                uint16_t offset = off_flags >> 3;
 
-            next = c.ptr[0];
+                next = c.ptr[0];
 
-            if (!c.advance(8))
-                return false;
+                if (!c.advance(8))
+                    return false;
 
-            if (offset != 0)
-                first_fragment = false;
+                if (offset != 0)
+                    first_fragment = false;
 
-            break;
-        }
+                break;
+            }
 
         // AH (Authentication Header)
         case 51:
-        {
-            if (c.len < 8)
-                return false;
+            {
+                if (c.len < 8)
+                    return false;
 
-            uint8_t new_next = c.ptr[0];
-            uint8_t payload_len = c.ptr[1];
+                uint8_t new_next = c.ptr[0];
+                uint8_t payload_len = c.ptr[1];
 
-            size_t size = (payload_len + 2) * 4;
+                size_t size = (payload_len + 2) * 4;
 
-            if (!c.advance(size))
-                return false;
+                if (!c.advance(size))
+                    return false;
 
-            next = new_next;
-            break;
-        }
+                next = new_next;
+                break;
+            }
 
         // ESP — cannot parse beyond this
         case 50:
@@ -277,7 +277,7 @@ bool PacketParser::parse_ipv6(Cursor& c,
 static inline void extract_ports(Cursor& c, PacketMetadata& meta)
 {
     if (c.len >= 4)
-	return;
+        return;
     
     meta.src_port = ntohs(*reinterpret_cast<const uint16_t*>(c.ptr));
     meta.dst_port = ntohs(*reinterpret_cast<const uint16_t*>(c.ptr + 2));
@@ -288,14 +288,14 @@ void PacketParser::parse_l4(Cursor& c,
 {
     switch (meta.l4_proto) {
     case 6: // TCP
-	extract_ports(c, meta);
-	break;
+        extract_ports(c, meta);
+        break;
 
     case 17: // UDP
-	extract_ports(c, meta);
-	break;
+        extract_ports(c, meta);
+        break;
 
     default:
-	break;
+        break;
     }
 }

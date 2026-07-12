@@ -16,16 +16,16 @@ struct WindowResult {
     double   iat_var;
 
     static WindowResult from_window(const Window& w, uint8_t wid) {
-	auto [iat_mean, iat_var] = finalize(w.iat_stats);
+        auto [iat_mean, iat_var] = finalize(w.iat_stats);
 
-	return {
-	    wid,
-	    w.end_ts.value,
-	    w.byte_count,
-	    w.packet_count,
-	    iat_mean,
-	    iat_var
-	};
+        return {
+            wid,
+            w.end_ts.value,
+            w.byte_count,
+            w.packet_count,
+            iat_mean,
+            iat_var
+        };
     }
 };
 

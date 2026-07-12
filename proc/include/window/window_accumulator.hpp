@@ -13,30 +13,30 @@ template <typename Writer>
 class WindowAccumulator : public EventSink<Packet> {
 public:
     WindowAccumulator(
-	uint64_t duration_ns,
-	uint8_t window_id,
-	Writer& file_writer,
-	size_t thread_id
+        uint64_t duration_ns,
+        uint8_t window_id,
+        Writer& file_writer,
+        size_t thread_id
     ) : window(duration_ns), wid(window_id), writer(file_writer), tid(thread_id)
     {}
 
     void on_event(const Packet& pkt) override {
-	if (window.start_ts.value == 0) {
-	    window.reset(pkt.timestamp);
-	}
+        if (window.start_ts.value == 0) {
+            window.reset(pkt.timestamp);
+        }
 
-	while (pkt.timestamp >= window.end_ts) {
-	    export_window();
-	    window.reset(window.end_ts);
-	}
+        while (pkt.timestamp >= window.end_ts) {
+            export_window();
+            window.reset(window.end_ts);
+        }
 
-	if (window.packet_count > 0) {
-	    iat::update(window.iat_stats, pkt.timestamp - window.last_packet_ts);
-	}
+        if (window.packet_count > 0) {
+            iat::update(window.iat_stats, pkt.timestamp - window.last_packet_ts);
+        }
 
-	window.byte_count += pkt.length;
-	window.packet_count++;
-	window.last_packet_ts = pkt.timestamp;    
+        window.byte_count += pkt.length;
+        window.packet_count++;
+        window.last_packet_ts = pkt.timestamp;    
     }
     
     void on_error() override {
@@ -54,6 +54,6 @@ private:
     size_t tid;
 
     void export_window() {
-	writer.write(WindowResult::from_window(window, wid));
+        writer.write(WindowResult::from_window(window, wid));
     }
 };

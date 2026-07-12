@@ -19,18 +19,18 @@ struct Window {
 
 
     explicit Window(uint64_t duration_ns)
-        : duration(duration_ns)
+    : duration(duration_ns)
     {
         reset(TimestampNs{0});
     }
 
     void reset(TimestampNs window_start_ts) {
         start_ts = window_start_ts;
-	end_ts = window_start_ts + duration;
-	
-	byte_count = 0;
-	packet_count = 0;
+        end_ts = window_start_ts + duration;
+    
+        byte_count = 0;
+        packet_count = 0;
 
-	iat_stats.reset();
+        iat_stats.reset();
     }
 };

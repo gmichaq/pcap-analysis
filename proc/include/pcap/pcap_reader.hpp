@@ -21,7 +21,7 @@
 class PcapReader {
 public:
     explicit PcapReader(EventDispatcher<Packet>& dispatcher,
-			const PcapReaderParams& params);
+                        const PcapReaderParams& params);
 
     ~PcapReader() = default;
 

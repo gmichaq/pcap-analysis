@@ -14,15 +14,14 @@
 template <typename R>
 class BufferedBinaryFileWriter {
 public:
-    BufferedBinaryFileWriter(
-        const std::filesystem::path& path,
-        size_t cap = CAPACITY(sizeof(R))
-    ) : capacity(cap)
+    BufferedBinaryFileWriter(const std::filesystem::path& path,
+                             size_t cap = CAPACITY(sizeof(R)))
+    : capacity(cap)
     {
         static_assert(std::is_trivially_copyable_v<R>,
                       "R must be trivially copyable");
 
-	std::filesystem::create_directories(path.parent_path());
+        std::filesystem::create_directories(path.parent_path());
         fd = open(path.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
         if (fd < 0) {
             throw std::runtime_error("Failed to open file");
@@ -36,11 +35,11 @@ public:
     BufferedBinaryFileWriter(BufferedBinaryFileWriter&& other) noexcept
     : fd(other.fd), buffer(std::move(other.buffer)), capacity(other.capacity)
     {
-	other.fd = -1;
+        other.fd = -1;
     }
 
     BufferedBinaryFileWriter& operator=(BufferedBinaryFileWriter&& other) noexcept {
-	if (this != &other) {
+        if (this != &other) {
             flush();
             if (fd >= 0) close(fd);
 
@@ -49,8 +48,8 @@ public:
             capacity = other.capacity;
 
             other.fd = -1;
-	}
-	return *this;
+        }
+        return *this;
     }    
     
     ~BufferedBinaryFileWriter() {
@@ -73,7 +72,7 @@ private:
 
     void flush() {
         if (buffer.empty())
-	    return;
+            return;
 
         const char* data = reinterpret_cast<const char*>(buffer.data());
         size_t total_bytes = buffer.size() * sizeof(R);
@@ -82,10 +81,10 @@ private:
         while (written < total_bytes) {
             ssize_t ret = ::write(fd, data + written, total_bytes - written);
             if (ret <= 0) {
-		int e = errno;
+                int e = errno;
                 throw std::runtime_error(
-		    std::string("write() failed - ") + strerror(e)
-		);
+                                         std::string("write() failed - ") + strerror(e)
+                                         );
             }
             written += ret;
         }

@@ -14,7 +14,7 @@ inline IATResult finalize(const IATStats& s) {
     if (s.count == 0) return {0.0, 0.0};
 
     return {
-	s.mean * NS_TO_SEC,
-	(s.M2 / s.count) * NS2_TO_SEC2
+        s.mean * NS_TO_SEC,
+        (s.M2 / s.count) * NS2_TO_SEC2
     };
 }

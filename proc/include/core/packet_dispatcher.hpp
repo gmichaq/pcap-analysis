@@ -5,7 +5,6 @@
 #include <vector>
 
 
-
 class PacketDispatcher {
 public:
     PacketDispatcher() = default;
@@ -20,8 +19,8 @@ public:
     }
 
     void error() {
-	for (auto* s : sinks)
-	    s->on_error();
+        for (auto* s : sinks)
+            s->on_error();
     }
 
     void end() {
