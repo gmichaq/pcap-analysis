@@ -1,3 +1,0 @@
-/home/gmicha/Technion/00440169/submission/code/proc/build/CMakeFiles/traffic_analyzer.dir
-/home/gmicha/Technion/00440169/submission/code/proc/build/CMakeFiles/edit_cache.dir
-/home/gmicha/Technion/00440169/submission/code/proc/build/CMakeFiles/rebuild_cache.dir
